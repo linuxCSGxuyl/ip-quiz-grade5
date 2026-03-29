@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识产权刷题系统 - 小学组</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--primary:#4f46e5;--primary-dark:#4338ca;--primary-light:#818cf8;--success:#10b981;--success-light:#d1fae5;--error:#ef4444;--error-light:#fee2e2;--warning:#f59e0b;--warning-light:#fef3c7;--gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;--gray-500:#6b7280;--gray-700:#374151;--gray-900:#111827;--shadow:0 4px 6px -1px rgba(0,0,0,0.1);--radius:12px;--radius-sm:8px}
+        body{font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#667eea15 0%,#764ba215 100%);min-height:100vh;color:var(--gray-900);line-height:1.6}
+        .header{background:linear-gradient(135deg,var(--primary) 0%,#7c3aed 100%);color:white;padding:1rem 1.5rem;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+        .header-content{max-width:600px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+        .header h1{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:0.5rem;white-space:nowrap}
+        .header-stats{display:flex;gap:0.5rem;font-size:0.8rem}
+        .stat-item{display:flex;align-items:center;gap:0.25rem;background:rgba(255,255,255,0.15);padding:0.25rem 0.6rem;border-radius:50px;white-space:nowrap}
+        .stat-value{font-weight:700}
+        .container{max-width:600px;margin:1.5rem auto;padding:0 1rem}
+        .progress-card{background:white;border-radius:var(--radius);padding:0.75rem 1rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+        .progress-header{display:flex;justify-content:space-between;align-items:center}
+        .progress-title{font-weight:600;color:var(--gray-700);font-size:0.85rem}
+        .progress-count{color:var(--gray-500);font-size:0.75rem}
+        .progress-bar{height:6px;background:var(--gray-200);border-radius:3px;overflow:hidden;margin-top:0.5rem}
+        .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--primary-light));border-radius:3px;transition:width 0.4s ease}
+        .progress-stats{display:flex;justify-content:space-around;margin-top:0.5rem;padding-top:0.5rem;border-top:1px solid var(--gray-200)}
+        .stat-box{text-align:center}
+        .stat-num{font-size:1.1rem;font-weight:700}
+        .stat-num.correct{color:var(--success)}
+        .stat-num.incorrect{color:var(--error)}
+        .stat-num.skipped{color:var(--warning)}
+        .stat-label{font-size:0.65rem;color:var(--gray-500)}
+        .section-nav{display:flex;gap:0.4rem;margin-bottom:1rem;flex-wrap:wrap}
+        .section-btn{padding:0.4rem 0.8rem;border:2px solid transparent;background:white;border-radius:50px;cursor:pointer;font-size:0.75rem;font-weight:500;color:var(--gray-700);transition:all 0.2s;box-shadow:0 2px 4px rgba(0,0,0,0.05)}
+        .section-btn:hover{transform:translateY(-1px)}
+        .section-btn.active{background:var(--primary);color:white}
+        .section-btn.wrong-only{background:var(--error);color:white}
+        .section-btn.restart{background:#f59e0b;color:white}
+        .section-btn.restart:hover{background:#d97706}
+        .question-card{background:white;border-radius:var(--radius);padding:1.25rem;box-shadow:var(--shadow);animation:fadeIn 0.3s ease}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.01)}}
+        @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+        .question-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem}
+        .question-number{background:linear-gradient(135deg,var(--primary),#7c3aed);color:white;padding:0.25rem 0.7rem;border-radius:50px;font-size:0.75rem;font-weight:600}
+        .question-type{font-size:0.7rem;color:var(--gray-500);padding:0.15rem 0.5rem;background:var(--gray-100);border-radius:50px}
+        .question-text{font-size:0.95rem;margin-bottom:1rem;line-height:1.7;color:var(--gray-800)}
+        .answer-badge{display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 1rem;border-radius:var(--radius-sm);font-size:0.9rem;font-weight:600;margin-bottom:1rem}
+        .answer-badge.correct{background:var(--success-light);color:#065f46;border:2px solid var(--success)}
+        .answer-badge.incorrect{background:var(--error-light);color:#991b1b;border:2px solid var(--error)}
+        .answer-badge .icon{font-size:1.2rem}
+        .options{display:flex;flex-direction:column;gap:0.5rem}
+        .option{display:flex;align-items:center;gap:0.75rem;padding:0.65rem 0.9rem;border:2px solid var(--gray-200);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;background:white}
+        .option:hover:not(.disabled){border-color:var(--primary);background:#eef2ff}
+        .option.correct{border-color:var(--success);background:var(--success-light);animation:pulse 0.3s}
+        .option.incorrect{border-color:var(--error);background:var(--error-light);animation:shake 0.3s}
+        .option.disabled{opacity:0.8;cursor:default}
+        .option.disabled.selected{border-color:var(--primary);background:#eef2ff}
+        .option-marker{width:26px;height:26px;border-radius:50%;border:2px solid var(--gray-300);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.75rem;flex-shrink:0;background:white;transition:all 0.2s}
+        .option.disabled.selected .option-marker{border-color:var(--primary);background:var(--primary);color:white}
+        .option.correct .option-marker{border-color:var(--success);background:var(--success);color:white}
+        .option.incorrect .option-marker{border-color:var(--error);background:var(--error);color:white}
+        .option-content{flex:1;font-size:0.9rem;color:var(--gray-700)}
+        .result-icon{font-size:0.9rem;margin-left:auto}
+        .explanation{background:linear-gradient(135deg,var(--warning-light),#fef3c7);border-left:3px solid var(--warning);padding:0.65rem 0.9rem;margin-top:0.75rem;border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:0.8rem;display:none}
+        .explanation.show{display:block}
+        .explanation-title{font-weight:600;color:#92400e;margin-bottom:0.25rem}
+        .explanation-content{color:#78350f;line-height:1.5}
+        .question-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:0.75rem;border-top:1px solid var(--gray-200);gap:0.5rem}
+        .nav-btn{flex:1;padding:0.5rem 1rem;border:none;border-radius:50px;font-size:0.8rem;font-weight:500;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.35rem}
+        .nav-btn.prev{background:var(--gray-100);color:var(--gray-700)}
+        .nav-btn.next{background:var(--primary);color:white}
+        .nav-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+        .nav-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none}
+        .nav-info{font-size:0.75rem;color:var(--gray-500);text-align:center;min-width:60px}
+        .quick-nav{display:flex;flex-wrap:wrap;gap:0.3rem;justify-content:center;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--gray-200)}
+        .quick-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--gray-300);background:white;cursor:pointer;font-size:0.6rem;display:flex;align-items:center;justify-content:center;transition:all 0.15s;color:var(--gray-400)}
+        .quick-dot:hover{border-color:var(--primary);color:var(--primary)}
+        .quick-dot.answered{background:var(--primary);border-color:var(--primary);color:white}
+        .quick-dot.correct{background:var(--success);border-color:var(--success);color:white}
+        .quick-dot.incorrect{background:var(--error);border-color:var(--error);color:white}
+        .quick-dot.current{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,70,229,0.3)}
+        .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;visibility:hidden;transition:all 0.3s;backdrop-filter:blur(4px)}
+        .modal-overlay.active{opacity:1;visibility:visible}
+        .modal{background:white;border-radius:var(--radius);padding:1.5rem;max-width:400px;width:90%;max-height:90vh;overflow-y:auto;transform:scale(0.9);transition:transform 0.3s;text-align:center}
+        .modal-overlay.active .modal{transform:scale(1)}
+        .modal-icon{font-size:2.5rem;margin-bottom:0.5rem}
+        .modal h2{font-size:1.1rem;margin-bottom:0.5rem;color:var(--gray-900)}
+        .modal-summary{display:flex;justify-content:center;gap:0.5rem;margin-bottom:0.75rem;font-size:0.8rem;color:var(--gray-500)}
+        .summary-grid{display:flex;justify-content:space-around;margin-bottom:0.75rem}
+        .summary-item{text-align:center;padding:0.5rem 0.75rem;background:var(--gray-50);border-radius:var(--radius-sm);flex:1;margin:0 0.2rem}
+        .summary-value{font-size:1.5rem;font-weight:700}
+        .summary-value.correct{color:var(--success)}
+        .summary-value.incorrect{color:var(--error)}
+        .summary-value.skipped{color:var(--warning)}
+        .summary-label{font-size:0.65rem;color:var(--gray-500)}
+        .accuracy-display{margin:0.75rem 0;padding:0.75rem;background:linear-gradient(135deg,var(--primary),#7c3aed);border-radius:var(--radius);color:white}
+        .accuracy-value{font-size:2rem;font-weight:700}
+        .accuracy-label{font-size:0.75rem;opacity:0.9}
+        .modal-dots{max-height:150px;overflow-y:auto;margin:0.75rem 0;padding:0.5rem;background:var(--gray-50);border-radius:var(--radius-sm)}
+        .modal-dots-title{font-size:0.7rem;color:var(--gray-500);margin-bottom:0.5rem;text-align:center}
+        .modal-dots-grid{display:flex;flex-wrap:wrap;gap:0.25rem;justify-content:center}
+        .modal-dot{width:24px;height:24px;border-radius:50%;border:1px solid var(--gray-300);background:white;cursor:pointer;font-size:0.65rem;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+        .modal-dot:hover{border-color:var(--primary)}
+        .modal-dot.correct{background:var(--success);border-color:var(--success);color:white}
+        .modal-dot.incorrect{background:var(--error);border-color:var(--error);color:white}
+        .modal-actions{display:flex;gap:0.4rem;justify-content:center}
+        .modal-btn{padding:0.5rem 1rem;border:none;border-radius:50px;font-size:0.8rem;font-weight:500;cursor:pointer}
+        .modal-btn.primary{background:var(--primary);color:white}
+        .modal-btn.secondary{background:var(--gray-100);color:var(--gray-700)}
+        .empty-state{text-align:center;padding:2rem 1rem;background:white;border-radius:var(--radius);box-shadow:var(--shadow)}
+        .empty-state-icon{font-size:3rem;margin-bottom:0.75rem}
+        .empty-state-text{color:var(--gray-500);font-size:0.9rem}
+        .show-exp-btn{width:100%;padding:0.5rem;background:#f59e0b;color:white;border:none;border-radius:50px;font-size:0.85rem;cursor:pointer;margin-top:0.5rem}
+        .show-exp-btn:hover{background:#d97706}
+        .keyboard-hint{text-align:center;padding:0.5rem;background:white;border-radius:var(--radius);font-size:0.7rem;color:var(--gray-400)}
+        .keyboard-hint kbd{background:var(--gray-100);padding:0.1rem 0.35rem;border-radius:3px;font-size:0.65rem;margin:0 0.1rem}
+        @media(max-width:540px){.header{padding:0.75rem 1rem}.header h1{font-size:0.95rem}.header-stats{gap:0.3rem}.stat-item{padding:0.2rem 0.4rem;font-size:0.7rem}.container{margin:1rem auto}.question-card{padding:1rem}.keyboard-hint{display:none}.modal{width:95%;padding:1rem}}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>知识产权刷题</h1>
+            <div class="header-stats">
+                <div class="stat-item">已答<span class="stat-value" id="answeredCount">0</span></div>
+                <div class="stat-item">正确<span class="stat-value" id="accuracy">--%</span></div>
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        <div class="progress-card">
+            <div class="progress-header">
+                <span class="progress-title" id="progressTitle">答题进度</span>
+                <span class="progress-count" id="progressText">0 / 150</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+            <div class="progress-stats">
+                <div class="stat-box"><div class="stat-num correct" id="correctCount">0</div><div class="stat-label">正确</div></div>
+                <div class="stat-box"><div class="stat-num incorrect" id="incorrectCount">0</div><div class="stat-label">错误</div></div>
+                <div class="stat-box"><div class="stat-num skipped" id="skippedCount">150</div><div class="stat-label">未答</div></div>
+            </div>
+        </div>
+        <nav class="section-nav">
+            <button class="section-btn active" data-section="all">全部</button>
+            <button class="section-btn" data-section="tf">判断题</button>
+            <button class="section-btn" data-section="mc">选择题</button>
+            <button class="section-btn" data-section="wrong">❌ 错题</button>
+            <button class="section-btn restart" onclick="confirmRestart()">🔄 重置</button>
+        </nav>
+        <div id="questionCard"></div>
+        <div class="keyboard-hint"><kbd>1</kbd>-<kbd>4</kbd> 选择 | <kbd>←</kbd> <kbd>→</kbd> 翻页</div>
+    </main>
+    <div class="modal-overlay" id="summaryModal">
+        <div class="modal">
+            <div class="modal-icon">🎉</div>
+            <h2>刷题完成！</h2>
+            <div class="modal-summary"><span id="modalSummaryText">已答 150 题</span></div>
+            <div class="summary-grid">
+                <div class="summary-item"><div class="summary-value correct" id="summaryCorrect">0</div><div class="summary-label">正确</div></div>
+                <div class="summary-item"><div class="summary-value incorrect" id="summaryIncorrect">0</div><div class="summary-label">错误</div></div>
+                <div class="summary-item"><div class="summary-value skipped" id="summarySkipped">0</div><div class="summary-label">未答</div></div>
+            </div>
+            <div class="accuracy-display">
+                <div class="accuracy-value" id="summaryAccuracy">0%</div>
+                <div class="accuracy-label">正确率</div>
+            </div>
+            <div class="modal-dots">
+                <div class="modal-dots-title">点击题号可跳转查看</div>
+                <div class="modal-dots-grid" id="modalDotsGrid"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn primary" onclick="restartQuiz()">重新开始</button>
+                <button class="modal-btn secondary" onclick="closeModal()">继续</button>
+            </div>
+        </div>
+    </div>
+    <script>
+const questions = [{"id": 1, "type": "tf", "text": "剽窃他人作品的行为，只可构成民事侵权，不可能构成犯罪。", "answer": "错误", "explanation": "剽窃他人作品行为严重的可能构成侵犯著作权罪，根据《刑法》可追究刑事责任。"}, {"id": 2, "type": "tf", "text": "变魔术的方法依法可以申请方法专利。", "answer": "错误", "explanation": "根据《专利法》，疾病的诊断和治疗方法不授予专利权，变魔术的方法属于此类。"}, {"id": 3, "type": "tf", "text": "外观设计专利权的保护范围以表示在图片或照片中的该外观设计专利产品为准。", "answer": "正确", "explanation": "外观设计专利的保护范围以图片或照片中的该外观设计专利产品为准。"}, {"id": 4, "type": "tf", "text": "法院判决书不适用著作权法的保护。", "answer": "正确", "explanation": "法院判决书属于官方文书，根据《著作权法》第五条规定，官方文件不适用于著作权法保护。"}, {"id": 5, "type": "tf", "text": "作者在完成自己的作品后如果不署名，则该作品将得不到著作权的保护。", "answer": "错误", "explanation": "著作权自作品创作完成之日起产生，与是否署名无关，署名是行使著作权的表现。"}, {"id": 6, "type": "tf", "text": "作者的署名权的保护期不受限制。", "answer": "正确", "explanation": "署名权是人身权利，保护期不受限制，永远属于作者。"}, {"id": 7, "type": "tf", "text": "动物新品属于知识产权的范围。", "answer": "正确", "explanation": "动物新品种可以通过专利法或植物新品种保护条例获得知识产权保护。"}, {"id": 8, "type": "tf", "text": "全球化的经济与知识产权密切联为一体。", "answer": "正确", "explanation": "在经济全球化背景下，知识产权已成为国际竞争力的核心要素。"}, {"id": 9, "type": "tf", "text": "集成电路属于知识产权产品。", "answer": "正确", "explanation": "集成电路布图设计受《集成电路布图设计保护条例》保护，属于知识产权范畴。"}, {"id": 10, "type": "tf", "text": "我国著作权不保护的客体有时事新闻、历法等。", "answer": "正确", "explanation": "根据《著作权法》第五条，时事新闻、历法、通用数表等不适用于著作权法保护。"}, {"id": 11, "type": "tf", "text": "盗版是一种性质严重的侵犯版权的行为。", "answer": "正确", "explanation": "盗版严重损害了著作权人的合法权益，是性质严重的侵权行为。"}, {"id": 12, "type": "tf", "text": "专利权属于知识产权，是一种无形产权。", "answer": "正确", "explanation": "专利权是知识产权的重要组成部分，是一种无形财产权。"}, {"id": 13, "type": "tf", "text": "我国拥有自主知识产权的大飞机已经成功首飞。", "answer": "正确", "explanation": "C919大型客机是我国拥有自主知识产权的国产大飞机，已成功首飞。"}, {"id": 14, "type": "tf", "text": "外观设计强调的是保护文学艺术。", "answer": "错误", "explanation": "外观设计强调的是保护工业外观设计，不是文学艺术，文学艺术是著作权保护的对象。"}, {"id": 15, "type": "tf", "text": "申请了发明专利就完成了创新。", "answer": "错误", "explanation": "申请专利只是创新成果的法律保护手段，不等于完成了创新本身。"}, {"id": 16, "type": "tf", "text": "商业秘密是指经营者在生产、销售、经营、服务中对外保密，而又不被公众所熟知，能给经营者带来竞争优势的信息。", "answer": "正确", "explanation": "这是商业秘密的法律定义，包含秘密性、价值性和保密措施三个要件。"}, {"id": 17, "type": "tf", "text": "按照 WIPO 的规定，地理标志是货源标记和原产地名称的总称。", "answer": "正确", "explanation": "根据WIPO定义，地理标志是表明某商品来源于某地区的标志。"}, {"id": 18, "type": "tf", "text": "著作权可分为经济权利和精神权利。", "answer": "正确", "explanation": "著作权包括人身权利（精神权利）和财产权利（经济权利）两部分。"}, {"id": 19, "type": "tf", "text": "知识产权的独占性，即只有权利人才能享有，他人不经权利人许可不得行使其权利。", "answer": "正确", "explanation": "知识产权具有独占性，未经权利人许可，他人不得擅自使用。"}, {"id": 20, "type": "tf", "text": "知识产权是人们对于自己的智力活动创造的成果和经营管理活动中的标记、信誉依法享有的权利。", "answer": "正确", "explanation": "这是知识产权的法定定义，包括智力成果权和工商业标记权两部分。"}, {"id": 21, "type": "tf", "text": "在我国，动植物品种都不受知识产权保护。", "answer": "错误", "explanation": "动植物新品种可以申请专利或通过植物新品种保护获得知识产权。"}, {"id": 22, "type": "tf", "text": "所有知识产品想要取得知识产权，均要逐一申请并获得批准。", "answer": "错误", "explanation": "著作权自作品创作完成时自动产生，不需要申请；商业秘密等也不需要申请。"}, {"id": 23, "type": "tf", "text": "中国知识产权法律制度的建立和完善是与中国的改革开放同步发展的。", "answer": "正确", "explanation": "中国知识产权制度是改革开放的产物，与改革开放同步发展完善。"}, {"id": 24, "type": "tf", "text": "播放权不适用于文学作品。", "answer": "错误", "explanation": "播放权适用于所有作品类型，包括文字作品、音乐作品、戏剧作品等。"}, {"id": 25, "type": "tf", "text": "知识产权在我国都必须经过国家知识产权局审查授权。", "answer": "错误", "explanation": "著作权自动产生，不需要审查；商业秘密、反不正当竞争等也不需要审查授权。"}, {"id": 26, "type": "tf", "text": "知识产权的客体是无形的智力成果。", "answer": "正确", "explanation": "知识产权的客体是无形的智力成果，这是知识产权与有形财产权的本质区别。"}, {"id": 27, "type": "tf", "text": "严格保护知识产权要同国家、地区的经济、思想科学技术发展水平相适应。", "answer": "正确", "explanation": "知识产权保护需要与当地发展水平相适应，过高或过低的保护都不利于发展。"}, {"id": 28, "type": "tf", "text": "中国已经从科研跟踪向知识产权大国的迈进。", "answer": "正确", "explanation": "中国正在从知识产权大国向知识产权强国迈进。"}, {"id": 29, "type": "tf", "text": "网络环境对法律的挑战，首先产生于对知识产权法律制度的冲击。", "answer": "正确", "explanation": "网络技术的快速发展对传统知识产权制度产生了重大冲击。"}, {"id": 30, "type": "tf", "text": "我们的日常生活与知识产权密切相关。", "answer": "正确", "explanation": "从手机、电脑到服装、食品，知识产权渗透在日常生活的方方面面。"}, {"id": 31, "type": "tf", "text": "口述作品不受我国著作权法的保护。", "answer": "错误", "explanation": "口述作品是著作权法保护的作品类型之一，如演讲、授课等。"}, {"id": 32, "type": "tf", "text": "商标注册申请被驳回的，申请费不予退回。", "answer": "正确", "explanation": "商标注册申请费用在申请时缴纳，被驳回后不予退还。"}, {"id": 33, "type": "tf", "text": "发明专利申请公布后，申请人可以要求实施其发明的单位或者个人支付适当的费用。", "answer": "正确", "explanation": "这是专利法规定的临时保护制度，发明公布后申请人可主张临时保护。"}, {"id": 34, "type": "tf", "text": "在中国获得专利权的一项发明，在国外自动受到同样的保护。", "answer": "错误", "explanation": "专利权具有地域性，在哪个国家申请就在哪个国家受保护。"}, {"id": 35, "type": "tf", "text": "外国人不能在中国申请专利。", "answer": "错误", "explanation": "外国人可以在中国申请专利，需要符合相关条件或通过代理机构。"}, {"id": 36, "type": "tf", "text": "专利申请文件提交后，申请人就不能对其专利申请文件进行修改。", "answer": "错误", "explanation": "申请人可以在规定期限内修改申请文件，但不能超出原始公开范围。"}, {"id": 37, "type": "tf", "text": "安化黑茶属于地理标志保护产品。", "answer": "正确", "explanation": "安化黑茶是经国家知识产权局批准保护的地理标志产品。"}, {"id": 38, "type": "tf", "text": "在我国，版权是由出版者享有的权利，属于邻接权中的一项权利。", "answer": "错误", "explanation": "版权即著作权，是作者享有的权利，不是出版者的权利。"}, {"id": 39, "type": "tf", "text": "我国《商标法》规定，注册商标的有效期为 10 年。", "answer": "正确", "explanation": "注册商标有效期为10年，期满可续展，每次续展10年。"}, {"id": 40, "type": "tf", "text": "根据我国《专利法》的规定，植物新品种属于《专利法》的保护对象。", "answer": "错误", "explanation": "植物新品种受《植物新品种保护条例》保护，不在专利法保护范围内。"}, {"id": 41, "type": "tf", "text": "小学生张某的一篇作文在比赛中获奖，其著作权从首次发表之日起产生。", "answer": "错误", "explanation": "著作权自作品创作完成之日起产生，不是从发表之日起。"}, {"id": 42, "type": "tf", "text": "我国《专利法》明确规定，对实用新型和外观设计专利申请进行形式审查。", "answer": "正确", "explanation": "实用新型和外观设计专利只需通过形式审查即可授权。"}, {"id": 43, "type": "tf", "text": "中学生李某制作了一项小发明，他应该在学校同意以后才能申请专利。", "answer": "错误", "explanation": "职务发明以外的发明，申请专利是发明人的权利，不需要学校同意。"}, {"id": 44, "type": "tf", "text": "根据《专利法》的规定，实用新型专利权的保护期限为自申请日之日起的 10 年。", "answer": "正确", "explanation": "实用新型专利保护期限为10年，自申请日起算。"}, {"id": 45, "type": "tf", "text": "处理商标侵权的机关为商标局。", "answer": "错误", "explanation": "商标侵权由工商行政管理部门或法院处理，不是商标局。"}, {"id": 46, "type": "tf", "text": "世界上第一部有关知识产权的国际公约是《保护工业产权巴黎公约》。", "answer": "正确", "explanation": "1883年签订的《巴黎公约》是第一个知识产权国际公约。"}, {"id": 47, "type": "tf", "text": "外国人完成的作品，在中国没有公开发表前，依照我国著作权法的规定不享有著作权。", "answer": "错误", "explanation": "外国人作品在中国同样享有著作权，作品在中国首次发表即受保护。"}, {"id": 48, "type": "tf", "text": "每晚七点中央电视台播出的新闻联播不受著作权法的保护。", "answer": "正确", "explanation": "时事新闻不受著作权法保护，但新闻节目的整体可能作为汇编作品受保护。"}, {"id": 49, "type": "tf", "text": "未经登记的布图设计也受《集成电路布图设计保护条例》的保护。", "answer": "错误", "explanation": "布图设计需要登记才能获得保护，未登记的不受法律保护。"}, {"id": 50, "type": "tf", "text": "自主知识产权应当是所创造的智力劳动成果，应当满足某项知识产权法律保护客体的全部法定条件。", "answer": "正确", "explanation": "自主知识产权需要满足相应知识产权法律的全部法定条件。"}, {"id": 51, "type": "tf", "text": "自主知识产权应当是依法履行了取得该项知识产权必要的法定程序。", "answer": "正确", "explanation": "取得知识产权需要依法履行相应的法定程序。"}, {"id": 52, "type": "tf", "text": "自主知识产权应当是在该项智力劳动成果中，不存在受他人知识产权制约的情况和因素。", "answer": "正确", "explanation": "自主知识产权要求成果中不存在侵犯他人知识产权的情况。"}, {"id": 53, "type": "tf", "text": "商标许可属于知识产权贸易的范围。", "answer": "正确", "explanation": "商标许可是知识产权贸易的一种形式。"}, {"id": 54, "type": "tf", "text": "版权许可属于知识产权贸易。", "answer": "正确", "explanation": "版权许可是知识产权贸易的重要组成部分。"}, {"id": 55, "type": "tf", "text": "计算机软件属于知识产权产品。", "answer": "正确", "explanation": "计算机软件受著作权法保护，属于知识产权产品。"}, {"id": 56, "type": "mc", "text": "（ ）是指在中国为相关公众广为知晓并享有较高声誉商标。", "options": ["注册商标", "证明商标", "驰名商标"], "answer": "C", "explanation": "驰名商标是指在中国为相关公众广为知晓并享有较高声誉的注册商标。"}, {"id": 57, "type": "mc", "text": "何某委托贺某开发一套计算机软件，但合同对著作权的归属未明确约定，其著作权应当由（ ）享有。", "options": ["贺某", "何某", "双方"], "answer": "A", "explanation": "委托开发软件，未约定权属的，著作权归受托方即开发者所有。"}, {"id": 58, "type": "mc", "text": "自主知识产权是一个严格的（ ）。", "options": ["法律程序", "法律概念", "法律原则"], "answer": "B", "explanation": "自主知识产权是一个严格的法学概念，有明确的法定内涵。"}, {"id": 59, "type": "mc", "text": "知识产权法律制度是（ ）的产物。", "options": ["集体经济", "市场经济", "计划经济"], "answer": "B", "explanation": "知识产权制度是市场经济的产物，是市场经济的必然要求。"}, {"id": 60, "type": "mc", "text": "知识产权是（ ），是财产性的权利。", "options": ["法定权利", "自由权利", "政治权利"], "answer": "A", "explanation": "知识产权是由法律明确规定的一种法定财产权。"}, {"id": 61, "type": "mc", "text": "加强知识产权保护，是完善产权保护制度最重要的内容，也是提高中国（ ）最大的激励。", "options": ["经济竞争力", "行业竞争力", "产业竞争力"], "answer": "A", "explanation": "知识产权保护是提高国家经济竞争力的重要手段。"}, {"id": 62, "type": "mc", "text": "知识产权的时间性是指知识产权受法律保护的（ ）。", "options": ["有效时间", "休息时间", "无效时间"], "answer": "A", "explanation": "知识产权的时间性指权利受法律保护的有效期限。"}, {"id": 63, "type": "mc", "text": "（ ）大步迈进的背后，折射的是我国知识产权保护营造的良好创新环境和创新生态。", "options": ["科技创新", "制度创新", "文化创新"], "answer": "A", "explanation": "我国科技创新取得巨大成就，离不开知识产权保护营造的良好环境。"}, {"id": 64, "type": "mc", "text": "（ ），必须更好推进知识产权保护工作。", "options": ["全面建设社会主义现代化国家", "全面建设小康社会", "全面建成小康社会"], "answer": "A", "explanation": "党的二十大提出全面建设社会主义现代化国家，必须加强知识产权保护。"}, {"id": 65, "type": "mc", "text": "知识产权是一种（ ），受国家法律的保护，任何人不得侵犯。", "options": ["财产权", "教育权", "文化权"], "answer": "A", "explanation": "知识产权是一种财产权，受国家法律保护。"}, {"id": 66, "type": "mc", "text": "近年来，国际社会更加重视知识产权，更加重视鼓励（ ）。", "options": ["改革", "创新", "发展"], "answer": "B", "explanation": "创新是引领发展的第一动力，国际社会越来越重视鼓励创新。"}, {"id": 67, "type": "mc", "text": "就强制许可实施权的特点而言，正确的说法是（ ）。", "options": ["非独占性、可转让性和有偿性", "非独占性、不可转让性和有偿性", "独占性、可转让性和有偿性"], "answer": "B", "explanation": "强制许可实施权具有非独占性、不可转让性和有偿性三个特点。"}, {"id": 68, "type": "mc", "text": "我国专利法采用的专利审查制度是（ ）。", "options": ["形式审查制", "实质审查制", "准则审查制", "早期公开延迟审查制"], "answer": "D", "explanation": "我国发明专利采用早期公开延迟审查制，实用新型和外观设计采用形式审查制。"}, {"id": 69, "type": "mc", "text": "发明专利权的保护范围（ ）。", "options": ["以说明书记载的范围为准", "以专利证书记载的范围为准", "以权利要求书、说明书记载的范围为准", "以权利要求的内容为准，说明书及附图可以用于解释权利要求"], "answer": "D", "explanation": "发明专利保护范围以权利要求内容为准，说明书及附图用于解释权利要求。"}, {"id": 70, "type": "mc", "text": "我国商标权取得的原则是（ ）。", "options": ["公告原则", "使用原则", "登记原则"], "answer": "B", "explanation": "我国商标权取得以使用原则为主，注册原则为辅。"}, {"id": 71, "type": "mc", "text": "知识产权制度其实就是通过在一定时间、一定地域内对于给予发明创造者的其智力劳动成果的（ ），使发明创造者获得利益回报，从而激励发明创造者的积极性。", "options": ["专有权", "转让权", "继承权"], "answer": "A", "explanation": "知识产权制度通过赋予发明人专有权，使其获得利益回报。"}, {"id": 72, "type": "mc", "text": "商标可以是（ ）。", "options": ["文字", "图形", "数字", "以上都是"], "answer": "D", "explanation": "商标可以由文字、图形、字母、数字、三维标志、颜色组合等构成。"}, {"id": 73, "type": "mc", "text": "可以享有专用权，受到法律保护的商标是（ ）。", "options": ["域名", "注册商标", "非注册商标"], "answer": "B", "explanation": "只有注册商标才能享有专用权，受到法律保护。"}, {"id": 74, "type": "mc", "text": "下列关于商标权取得方式的表述中，不为我国商标法保护的是（ ）。", "options": ["通过继承取得", "通过使用取得", "通过受让取得"], "answer": "B", "explanation": "我国商标法实行注册取得制度，通过使用取得不能获得注册商标专用权。"}, {"id": 75, "type": "mc", "text": "驰名商标是指在（ ）享有较高声誉并为相关公众所熟知的注册商标。", "options": ["全国范围内", "省级行政区域内", "市场上"], "answer": "C", "explanation": "驰名商标不需要在全国范围内广为知晓，在市场上享有较高声誉即可。"}, {"id": 76, "type": "mc", "text": "我国发明、实用新型和外观设计三种专利的保护期限分别是（ ）、（ ）和（ ）。", "options": ["20年、10年、15年", "20年、10年、10年", "20年、10年、8年"], "answer": "A", "explanation": "发明20年、实用新型10年、外观设计15年（2001年修法后改为10年）。"}, {"id": 77, "type": "mc", "text": "下列情形中，可以成为发明人的是（ ）。", "options": ["只是为物质条件提供方便的人", "只是对发明创造的实质性特点作出了创造性贡献的人", "只是负责组织工作的人"], "answer": "B", "explanation": "发明人必须是对发明创造的实质性特点作出创造性贡献的人。"}, {"id": 78, "type": "mc", "text": "商标的基本类型为（ ）。", "options": ["商品商标、服务商标、集体商标、驰名商标", "商品商标、服务商标、集体商标、证明商标", "颜色商标、气味商标、集体商标、证明商标"], "answer": "B", "explanation": "商标基本类型包括商品商标、服务商标、集体商标、证明商标四类。"}, {"id": 79, "type": "mc", "text": "注册商标有效期满，需要继续使用的，应当在期满前（ ）内申请续展注册。", "options": ["三个月", "六个月", "十二个月"], "answer": "B", "explanation": "注册商标续展应在期满前六个月内申请，续展有效期10年。"}, {"id": 80, "type": "mc", "text": "以下哪些行为属于侵犯他人知识产权？（ ）", "options": ["商标侵权、盗版", "店铺中存在商标侵权、误导消费者的信息", "图片、文字版权侵权、专利侵权", "这三种情况都是"], "answer": "D", "explanation": "以上三种情况都属于侵犯他人知识产权的行为。"}, {"id": 81, "type": "mc", "text": "越来越多的企业将知识产权作为（ ），未来，拥有自主知识产权与核心技术的企业才是市场所需。", "options": ["核心战略", "有形产品", "附加产品"], "answer": "A", "explanation": "知识产权已成为企业的核心战略，是核心竞争力的重要体现。"}, {"id": 82, "type": "mc", "text": "今年是第几个世界知识产权日？（ ）", "options": ["第二十一个", "第二十二个", "第二十三个"], "answer": "C", "explanation": "世界知识产权日是4月26日，2023年是第23个世界知识产权日。"}, {"id": 83, "type": "mc", "text": "取得发明、实用新型专利的实质条件与取得外观设计专利的实质条件的主要区别之一是后者不要求（ ）。", "options": ["新颖性", "创造性", "实用性"], "answer": "B", "explanation": "外观设计不要求创造性，只要求新颖性和实用性。"}, {"id": 84, "type": "mc", "text": "在中国，实用新型和外观设计专利申请（ ）。", "options": ["经过初审合格后即授权", "须经过实质审查后授权", "递交申请后即可授权"], "answer": "A", "explanation": "实用新型和外观设计专利只需经过形式审查合格即可授权。"}, {"id": 85, "type": "mc", "text": "两个以上的申请人分别就相同内容的发明创造向国务院专利行政部门提出申请，应该将专利权授予（ ）。", "options": ["先申请人", "先使用人", "发明人", "同时申请的两个人"], "answer": "A", "explanation": "专利权授予先申请人，两个以上申请人同日申请的，由协商确定的申请人取得。"}, {"id": 86, "type": "mc", "text": "对实用新型专利的创造性要求是同申请日以前的现有技术相比，（ ）。", "options": ["具有实质性特点", "具有显著的进步", "具有实质性特点和进步"], "answer": "C", "explanation": "实用新型的创造性要求是具有实质性特点和进步，比发明低。"}, {"id": 87, "type": "mc", "text": "下列商标中，不是地理标志的是（ ）。", "options": ["青岛啤酒", "南京云锦", "东台西瓜"], "answer": "A", "explanation": "青岛啤酒是证明商标，不是地理标志；南京云锦和东台西瓜是地理标志。"}, {"id": 88, "type": "mc", "text": "真皮标志属于（ ）。", "options": ["证明商标", "集体商标", "服务商标"], "answer": "A", "explanation": "真皮标志是用来证明皮革制品材质属实的证明商标。"}, {"id": 89, "type": "mc", "text": "下列选项中，属于专利法授予专利权范围的是（ ）。", "options": ["新的动物品种", "科学的管理方法", "疾病的治疗器械"], "answer": "C", "explanation": "疾病的治疗器械属于专利法保护范围，动物品种和管理方法不授予专利权。"}, {"id": 90, "type": "mc", "text": "世界知识产权组织简称（ ）。", "options": ["WCT", "WIPO", "WPPT"], "answer": "B", "explanation": "WIPO是世界知识产权组织的英文缩写。"}, {"id": 91, "type": "mc", "text": "根据我国著作权法，图书出版单位的专有出版权在合同中的约定期限最多为（ ）。", "options": ["10年", "7年", "50年"], "answer": "A", "explanation": "图书出版单位专有出版权约定期限最多为10年。"}, {"id": 92, "type": "mc", "text": "在中国，实用新型和外观设计专利申请（ ）。", "options": ["须经过实质审查后授权", "经初审合格后即授权", "递交申请后即可授权"], "answer": "B", "explanation": "实用新型和外观设计专利经初审合格后即授权。"}, {"id": 93, "type": "mc", "text": "当今世界，最权威的知识产权国际保护管理机构除了世界知识产权组织外，另一个是（ ）。", "options": ["联合国", "世界贸易组织", "欧共体"], "answer": "B", "explanation": "世界贸易组织(WTO)及其TRIPS协定是最权威的知识产权国际保护机构之一。"}, {"id": 94, "type": "mc", "text": "我国发明专利的专利保护期限是（ ）。", "options": ["5年", "20年", "15年"], "answer": "B", "explanation": "发明专利保护期限为20年，自申请日起算。"}, {"id": 95, "type": "mc", "text": "下列属于工业产权保护范围的是（ ）。", "options": ["某教材的版式设计", "手机的外观设计", "录音录像制品"], "answer": "B", "explanation": "手机外观设计属于工业产权（外观设计专利），录音录像制品属于著作权。"}, {"id": 96, "type": "mc", "text": "在下列主题中，（ ）可获得外观设计专利的保护。", "options": ["饮料", "饮料的配方", "饮料的包装盒"], "answer": "C", "explanation": "饮料的包装盒可以作为外观设计专利的保护对象。"}, {"id": 97, "type": "mc", "text": "商标使用的文字、图形或者组合应当具备怎样的特征？", "options": ["新颖性", "实用性", "显著性"], "answer": "C", "explanation": "商标应当具有显著性，便于识别，这是商标的基本特征。"}, {"id": 98, "type": "mc", "text": "外观设计专利权的保护范围以（ ）为准。", "options": ["权利要求书", "图片或者照片", "表示在图片或者照片中的该外观设计专利产品"], "answer": "C", "explanation": "外观设计专利权保护范围以表示在图片或照片中的该外观设计专利产品为准。"}, {"id": 99, "type": "mc", "text": "某人购买了一幅美术作品，没有作者署名，请问该购买者享有下列哪项权利（ ）。", "options": ["署名权", "发表权", "展览权"], "answer": "C", "explanation": "购买美术作品原件后，购买者享有展览权，著作权仍归作者。"}, {"id": 100, "type": "mc", "text": "下列标志中，可以作为商标注册和使用的是（ ）。", "options": ["五星红旗", "中国", "黄河"], "answer": "C", "explanation": "五星红旗和中国不得作为商标使用，黄河可以作为商标注册。"}, {"id": 101, "type": "mc", "text": "下列关于中国单位和个人向外国人转让专利权的说法中，正确的是（ ）。", "options": ["中国单位或者个人不得向外国人转让专利权", "必须经公证机构公证", "必须经国务院有关主管部门批准"], "answer": "C", "explanation": "向外国人转让专利权必须经国务院有关主管部门批准。"}, {"id": 102, "type": "mc", "text": "广播电台、电视台播放已经出版的录音制品，除当事人另有约定外（ ）。", "options": ["可以不经著作权人许可，但应当支付报酬", "可以不经著作权人许可，也不需支付报酬", "必须经著作权人许可，并应当支付报酬", "必须经著作权人许可，但不需支付报酬"], "answer": "A", "explanation": "播放已出版录音制品可以不经许可，但应当支付报酬。"}, {"id": 103, "type": "mc", "text": "刘某从画家孙某处购买了一幅画，刘某在对该画享有物权的同时，对该画还享有（ ）。", "options": ["改编权", "出租权", "复制权", "展览权"], "answer": "D", "explanation": "购买美术作品原件后，所有人享有展览权，其他权利仍归作者。"}, {"id": 104, "type": "mc", "text": "我国商标法规定商标构成的要素有（ ）。", "options": ["文字、图形、字母、数字、气味、三维标志", "文字、图形、字母、数字、音乐、三维标志", "文字、图形、字母、数字、颜色组合、三维标志", "文字、图形、字母、数字、声响组合、三维标志"], "answer": "C", "explanation": "商标构成要素包括文字、图形、字母、数字、颜色组合、三维标志。"}, {"id": 105, "type": "mc", "text": "商标权人对商标的规范使用应当是（ ）。", "options": ["以核准注册的商标和核定使用的商品为限", "以核准注册的商标图形和核定使用的商品类别为限", "以与核准注册相同和相似的商标和核定使用相同和类似的商品为限", "以与核准注册的商标和核定使用的商品以及经营范围的所有商品名称为限"], "answer": "A", "explanation": "商标使用应以核准注册的商标和核定使用的商品为限。"}, {"id": 106, "type": "mc", "text": "依照我国著作权法规定，下列哪项行为属于合理使用（ ）。", "options": ["图书馆为满足企业的需要复制本馆收藏的作品", "表演他人已发表的作品", "电台播放他人已发表的作品", "为个人学习、研究或者欣赏，使用他人已经发表的作品"], "answer": "D", "explanation": "为个人学习、研究或欣赏使用他人已发表作品属于合理使用。"}, {"id": 107, "type": "mc", "text": "注册商标的有效期为（ ）。", "options": ["10年，期满后即终止", "10年，期满可以续展，续展次数不限，每次10年", "20年，期满后即终止", "20年，期满可以续展，续展次数不限，每次20年"], "answer": "B", "explanation": "注册商标有效期10年，期满可续展，次数不限，每次10年。"}, {"id": 108, "type": "mc", "text": "在计算侵犯商标权的赔偿数额时，被侵权人因被侵权所受损失难以确定的，由人民法院根据侵权行为的情节最高可以判决给予的法定赔偿额是（ ）。", "options": ["十万元", "二十万元", "三十万元", "五十万元"], "answer": "D", "explanation": "商标侵权法定赔偿额最高可达五十万元。"}, {"id": 109, "type": "mc", "text": "甲拥有一项汽车发动机专利权，乙公司在该专利申请日以前已经作好制造包含这一专利技术的产品的必要生产准备，乙公司享有（ ）。", "options": ["优先权", "许可他人使用权", "先用权", "转让权"], "answer": "C", "explanation": "在专利申请日前已作好制造必要准备的，享有先用权。"}, {"id": 110, "type": "mc", "text": "按照商标法规定，对于商标中含有商品的地理标志而该商品并非来源于该标志所标示的地区、容易误导公众的（ ）。", "options": ["不予注册并禁止使用，但已经善意取得注册的继续有效", "不予注册并禁止使用，已经取得注册的必须撤销", "不予注册但可以由该地区的任何人使用", "不予注册但可以作为未注册商标使用"], "answer": "A", "explanation": "对于误导公众的地理标志商标，不予注册并禁止使用，但善意取得注册的继续有效。"}, {"id": 111, "type": "mc", "text": "世界知识产权组织的简称是（ ）。", "options": ["WIPO", "WTO", "WPPT"], "answer": "A", "explanation": "WIPO是世界知识产权组织的缩写。"}, {"id": 112, "type": "mc", "text": "法人作品的保护期限起始日为（ ）。", "options": ["作品完成日", "作品发表日", "作品登记日", "作品出版日"], "answer": "B", "explanation": "法人作品保护期限从作品发表之日起算，截止于作品首次发表后第50年的12月31日。"}, {"id": 113, "type": "mc", "text": "我国厂商名称的构成是（ ）。", "options": ["行政区划名称、字号、所属行业、组织形式", "国家名称、字号、所属行业、组织形式", "主管机关名称、字号、所属行业、组织形式", "行政区划名称、所属行业、组织形式"], "answer": "A", "explanation": "厂商名称由行政区划、字号、行业和组织形式四部分组成。"}, {"id": 114, "type": "mc", "text": "在专利侵权纠纷中，下列哪种情况下发生举证责任转移（ ）。", "options": ["涉及产品发明专利的", "涉及方法发明专利的", "涉及新工艺发明专利的", "涉及新产品制造方法发明专利的"], "answer": "D", "explanation": "涉及新产品制造方法的发明专利，举证责任发生转移。"}, {"id": 115, "type": "mc", "text": "知识产权的客体不包括（ ）。", "options": ["智力成果", "经营性标记", "专利技术", "特定的行为"], "answer": "D", "explanation": "知识产权客体包括智力成果、经营性标记等，不包括特定的行为。"}, {"id": 116, "type": "mc", "text": "下列权利中不属于工业产权的是（ ）。", "options": ["商标权", "专利权", "商业秘密权", "版权"], "answer": "D", "explanation": "版权（著作权）不属于工业产权，工业产权包括商标权和专利权等。"}, {"id": 117, "type": "mc", "text": "法国于1857年制定的世界上第一部具有现代意义的商标法是（ ）。", "options": ["《商标保护法》", "《关于以使用原则和不审查原则为内容制造标记和商标的法律》", "《关于工厂制造和作坊的法律》", "《保护工业产权巴黎公约》"], "answer": "B", "explanation": "1857年法国制定的《关于以使用原则和不审查原则为内容制造标记和商标的法律》是世界上第一部现代商标法。"}, {"id": 118, "type": "mc", "text": "我国正式加入《伯尔尼公约》的年份为（ ）。", "options": ["1992年", "1998年", "2001年", "2006年"], "answer": "A", "explanation": "我国于1992年正式加入《伯尔尼公约》。"}, {"id": 119, "type": "mc", "text": "依照我国商标法，对初步审定的商标，任何人均可提出异议的三个月的起算日期为（ ）。", "options": ["申请日", "公告日", "注册日", "使用日"], "answer": "B", "explanation": "异议期自公告之日起计算，为期三个月。"}, {"id": 120, "type": "mc", "text": "李某于2005年9月调动工作，2006年7月完成了其原单位分配的发明任务。该发明属于（ ）。", "options": ["职务发明", "非职务发明", "委托发明", "共同发明"], "answer": "A", "explanation": "执行本单位任务完成的发明创造属于职务发明，申请专利权归单位。"}, {"id": 121, "type": "mc", "text": "我国甲公司在中国和日本均注册了商标W，而日本的乙企业在其本国在同种商品上使用了W商标，乙企业侵犯了我国甲公司（ ）。", "options": ["在中国的商标权", "在日本的商标权", "在中国和日本的商标权", "在亚洲地区的商标权"], "answer": "B", "explanation": "商标权具有地域性，在日本注册的商标权只在日本受保护。"}, {"id": 122, "type": "mc", "text": "被撤销的注册商标，丧失其商标专用权的起始日为（ ）。", "options": ["商标局发通知之日", "撤销公告之日", "收缴注册证之日", "自商标注册之日"], "answer": "D", "explanation": "被撤销的注册商标，其专用权自注册之日起丧失。"}, {"id": 123, "type": "mc", "text": "甲出版社未经乙出版社同意，在出版《美德》一书时，使用了乙出版社出版的《宽容》一书的版式设计，甲的行为（ ）。", "options": ["没有侵犯乙的权利", "侵犯了乙的版式设计权", "侵犯了乙的出版权25年", "侵犯了乙的出版权和版式设计权"], "answer": "B", "explanation": "版式设计权归出版者享有，甲社侵犯了乙社的版式设计权。"}, {"id": 124, "type": "mc", "text": "使用注册商标，其商品粗制滥造、以次充好，欺骗消费者的，商标局（ ）。", "options": ["可以撤销其注册商标", "不可以撤销其注册商标", "可以停止其经营", "可以对其警告"], "answer": "A", "explanation": "对粗制滥造欺骗消费者的注册商标，商标局可以撤销其注册。"}, {"id": 125, "type": "mc", "text": "王某创作作品时，李某为其提供了大量资料，现该作品已出版，著作权归（ ）。", "options": ["王某", "李某", "王某与李某", "法院指定"], "answer": "A", "explanation": "著作权归作者所有，为创作提供资料的人不是合作作者。"}, {"id": 126, "type": "mc", "text": "对已经注册的商标提出争议的时间为自被争议的注册商标核准注册之日起（ ）。", "options": ["三个月内", "六个月内", "一年内"], "answer": "C", "explanation": "对已注册商标提出争议的时间为一年。"}, {"id": 127, "type": "mc", "text": "甲研究所接受乙企业的委托完成一项有关污水处理装置发明创造，在双方事前无协议约定的情况下，则（ ）。", "options": ["专利申请权应属于甲研究所", "专利申请权应属于乙企业", "专利申请权应属于甲乙共有"], "answer": "A", "explanation": "委托完成的发明创造，未约定权属的，申请专利权归受托方。"}, {"id": 128, "type": "mc", "text": "国务院专利行政部门收到发明专利申请后，经初步审查认为符合本法要求的，自申请日起满（ ），即行公布。", "options": ["12个月", "8个月", "18个月"], "answer": "C", "explanation": "发明专利申请自申请日起18个月即行公布。"}, {"id": 129, "type": "mc", "text": "根据《商标法》的规定，我国商标注册实行（ ）原则。", "options": ["必须注册", "先使用", "自愿"], "answer": "C", "explanation": "我国商标注册实行自愿注册原则，法律规定必须注册的除外。"}, {"id": 130, "type": "mc", "text": "根据我国专利法，侵犯专利权的诉讼时效为（ ）。", "options": ["六个月", "一年", "两年"], "answer": "C", "explanation": "侵犯专利权的诉讼时效为两年，自专利权人知道或应当知道之日起算。"}, {"id": 131, "type": "mc", "text": "以下不属于我国专利法所指的发明创造是（ ）。", "options": ["发明", "技术诀窍", "实用新型"], "answer": "B", "explanation": "技术诀窍（know-how）不受专利法保护，属于商业秘密保护范畴。"}, {"id": 132, "type": "mc", "text": "发明专利的保护期是20年，起算日期为（ ）。", "options": ["申请日", "专利权生效日", "专利申请文件公开日"], "answer": "A", "explanation": "发明专利保护期限20年，自申请日起算。"}, {"id": 133, "type": "mc", "text": "世界知识产权组织的下属机构不包括（ ）。", "options": ["纠纷解决局", "成员国会议", "协调委员会"], "answer": "A", "explanation": "世界知识产权组织下属机构包括成员国会议、协调委员会等，不包括纠纷解决局。"}, {"id": 134, "type": "mc", "text": "侵犯专利的诉讼时效是（ ）。", "options": ["2年", "3年", "4年"], "answer": "A", "explanation": "侵犯专利权的诉讼时效为两年。"}, {"id": 135, "type": "mc", "text": "发明专利的保护期限是（ ）。", "options": ["10年", "15年", "20年"], "answer": "C", "explanation": "发明专利保护期限为20年。"}, {"id": 136, "type": "mc", "text": "党的二十大报告提出，加强知识产权（ ），形成支持全面创新的基础制度。", "options": ["法制保障", "法律建设", "保护运用"], "answer": "A", "explanation": "党的二十大报告提出加强知识产权法制保障。"}, {"id": 137, "type": "mc", "text": "2022年，中国申请人通过《专利合作条约》（PCT）途径提交的国际专利申请量超7万件，连续（ ）年蝉联全球首位。", "options": ["3", "4", "5"], "answer": "B", "explanation": "2022年是中国连续第四年蝉联全球PCT国际专利申请量首位。"}, {"id": 138, "type": "mc", "text": "2022年，中国申请人通过《工业品外观设计国际注册海牙协定》提交外观设计国际申请2558件，排名世界第（ ）位。", "options": ["1", "2", "3"], "answer": "B", "explanation": "2022年中国外观设计国际申请排名世界第二位。"}, {"id": 139, "type": "mc", "text": "2023年是中国与世界知识产权组织合作（ ）周年。", "options": ["20", "30", "50"], "answer": "C", "explanation": "2023年是中国与世界知识产权组织合作50周年。"}, {"id": 140, "type": "mc", "text": "2023年4月26日是第（ ）个世界知识产权日。", "options": ["21", "22", "23"], "answer": "C", "explanation": "2023年4月26日是第23个世界知识产权日。"}, {"id": 141, "type": "mc", "text": "地理标志产品保护申请应当由当地（ ）人民政府指定的地理标志产品保护申请机构或人民政府认定的协会和企业提出。", "options": ["县级以上", "地市级以上", "省级以上"], "answer": "A", "explanation": "地理标志产品保护申请由县级以上人民政府指定的机构或认定的协会和企业提出。"}, {"id": 142, "type": "mc", "text": "2022年，国家知识产权局面向创新主体持续加大知识产权新闻宣传力度，全年知识产权宣传报道总量达2912.5万篇；开展（ ）创新主体免费赠阅《中国知识产权报》活动。", "options": ["百万", "千万", "全国"], "answer": "A", "explanation": "国家知识产权局开展百万创新主体免费赠阅活动。"}, {"id": 143, "type": "mc", "text": "能够免费下载中国专利公告文献全文内容的官方网站是（ ）。", "options": ["国家知识产权局网站", "中国专利信息网", "中国知识产权网"], "answer": "A", "explanation": "国家知识产权局网站提供免费专利文献全文下载服务。"}, {"id": 144, "type": "mc", "text": "世界上第一个建立专利制度的国家是（ ）。", "options": ["威尼斯共和国", "荷兰", "美国"], "answer": "A", "explanation": "1421年威尼斯共和国颁布了世界上第一部专利法。"}, {"id": 145, "type": "mc", "text": "专利申请人对国务院专利行政部门驳回申请的决定不服的，可以（ ）。", "options": ["向国务院专利行政部门请求复审", "向专利复审委员会请求复审", "向人民法院请求复审"], "answer": "A", "explanation": "专利复审委员会设在国务院专利行政部门，申请人可请求复审。"}, {"id": 146, "type": "mc", "text": "已获得发明专利权的药品发现了第二用途，可以提交（ ）专利申请。", "options": ["发明", "实用新型", "外观设计"], "answer": "A", "explanation": "药品新用途可以提交发明专利申请。"}, {"id": 147, "type": "mc", "text": "某公司提交商标注册申请时，通过一份申请可以就（ ）类别的商品和服务申请注册同一商标。", "options": ["仅限1个", "最多3个", "无限制"], "answer": "C", "explanation": "一标多类制度允许通过一份申请在多个类别上注册同一商标。"}, {"id": 148, "type": "mc", "text": "某公司收到了一份电子版的《商标部分驳回通知书》，应该如何计算驳回复审期限？", "options": ["文件发出之日起满15日", "文件发出之日起满30日", "文件发出之日起满60日"], "answer": "B", "explanation": "电子发文驳回复审期限为文件发出之日起满30日。"}, {"id": 149, "type": "mc", "text": "某地电脑生产企业想在超级本电脑商品上申请注册商标，那么应该指定使用在（ ）商品上。", "options": ["笔记本", "超清薄笔记本", "笔记本电脑"], "answer": "C", "explanation": "超级本应指定使用在笔记本电脑商品上。"}, {"id": 150, "type": "mc", "text": "李先生收到了一份通过某快递公司（非邮政企业）寄递的商标驳回通知书到付包裹，他应该（ ）。", "options": ["及时签收", "拒收并报警", "不予理会"], "answer": "B", "explanation": "这是一种常见的诈骗手段，商标局不会到付，应拒收并报警。"}];
+
+let currentSection = 'all';
+let currentIndex = 0;
+let userAnswers = {};
+let filteredQuestions = questions;
+
+const STORAGE_KEY = 'ip_quiz_progress';
+
+function saveProgress() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userAnswers));
+}
+
+function loadProgress() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            userAnswers = JSON.parse(saved);
+        }
+    } catch (e) {
+        userAnswers = {};
+    }
+}
+
+// 将用户选择的marker转换为答案文本进行比较
+function markerToAnswer(marker, q) {
+    if (q.type === 'tf') {
+        return marker === 'A' ? '正确' : '错误';
+    }
+    return marker;
+}
+
+// 答案是否正确
+function isAnswerCorrect(userMarker, q) {
+    const userAnswer = markerToAnswer(userMarker, q);
+    return userAnswer === q.answer;
+}
+
+function init() {
+    loadProgress();
+    renderSectionNav();
+    renderQuestion();
+    updateStats();
+    setupKeyboardNav();
+}
+
+function renderSectionNav() {
+    document.querySelectorAll(".section-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (btn.dataset.section) {
+                document.querySelectorAll(".section-btn").forEach(b => b.classList.remove("active", "wrong-only"));
+                btn.classList.add("active");
+                if (btn.dataset.section === 'wrong') btn.classList.add("wrong-only");
+                currentSection = btn.dataset.section;
+                filterQuestions();
+                renderQuestion();
+                updateStats();
+            }
+        });
+    });
+}
+
+function filterQuestions() {
+    const wrongIds = Object.keys(userAnswers).filter(id => !isAnswerCorrect(userAnswers[id], questions.find(q => q.id == id)));
+    if (currentSection === 'all') filteredQuestions = questions;
+    else if (currentSection === 'tf') filteredQuestions = questions.filter(q => q.type === 'tf');
+    else if (currentSection === 'mc') filteredQuestions = questions.filter(q => q.type === 'mc');
+    else if (currentSection === 'wrong') filteredQuestions = questions.filter(q => wrongIds.includes(String(q.id)));
+    currentIndex = 0;
+}
+
+function getWrongCount() {
+    return Object.keys(userAnswers).filter(id => !isAnswerCorrect(userAnswers[id], questions.find(q => q.id == id))).length;
+}
+
+function getAnswerText(q) {
+    if (q.type === 'tf') return q.answer;
+    const idx = q.answer.charCodeAt(0) - 65;
+    return q.options[idx];
+}
+
+function renderQuestion() {
+    const container = document.getElementById('questionCard');
+    const wrongBtn = document.querySelector('[data-section="wrong"]');
+    if (wrongBtn) {
+        const wrongCount = getWrongCount();
+        wrongBtn.textContent = wrongCount > 0 ? '❌ 错题 (' + wrongCount + ')' : '❌ 错题';
+    }
+    if (filteredQuestions.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🎉</div><div class="empty-state-text">暂无题目，继续保持！</div></div>';
+        document.getElementById('progressTitle').textContent = currentSection === 'wrong' ? '错题复习' : '答题进度';
+        return;
+    }
+    const q = filteredQuestions[currentIndex];
+    const userMarker = userAnswers[q.id];
+    const isAnswered = userMarker !== undefined;
+    // 在错题模式下，允许重新答题
+    const canAnswer = currentSection === 'wrong' || !isAnswered;
+    const isCorrect = isAnswered && isAnswerCorrect(userMarker, q);
+    let answerBadgeHtml = '';
+    if (isAnswered) {
+        const badgeClass = isCorrect ? 'correct' : 'incorrect';
+        const icon = isCorrect ? '✓' : '✗';
+        // 错题模式不显示答案和解析，只显示对错
+        if (currentSection === 'wrong') {
+            answerBadgeHtml = '<div class="answer-badge ' + badgeClass + '"><span class="icon">' + icon + '</span><span>' + (isCorrect ? '正确' : '错误') + '</span></div>';
+        } else {
+            const answerText = getAnswerText(q);
+            answerBadgeHtml = '<div class="answer-badge ' + badgeClass + '"><span class="icon">' + icon + '</span><span>' + (isCorrect ? '正确' : '错误') + ' — 答案：' + answerText + '</span></div>';
+        }
+    }
+    let optionsHtml = '';
+    if (q.type === 'tf') {
+        optionsHtml += createOptionHtml('A', '正确', q, canAnswer ? false : isAnswered, userMarker);
+        optionsHtml += createOptionHtml('B', '错误', q, canAnswer ? false : isAnswered, userMarker);
+    } else {
+        q.options.forEach((opt, i) => {
+            const marker = String.fromCharCode(65 + i);
+            optionsHtml += createOptionHtml(marker, opt, q, canAnswer ? false : isAnswered, userMarker);
+        });
+    }
+    // 错题模式不显示解析，但显示"查看解析"按钮
+    let explanationHtml = '';
+    if (isAnswered && currentSection === 'wrong') {
+        explanationHtml = '<button class="show-exp-btn" onclick="showExplanation(this)">📖 查看解析</button><div class="explanation" style="display:none"><div class="explanation-title">📖 解析</div><div class="explanation-content">' + q.explanation + '</div></div>';
+    } else if (isAnswered) {
+        explanationHtml = '<div class="explanation show"><div class="explanation-title">📖 解析</div><div class="explanation-content">' + q.explanation + '</div></div>';
+    }
+    let quickNavHtml = '<div class="quick-nav">';
+    filteredQuestions.forEach((_, i) => {
+        const qid = filteredQuestions[i].id;
+        const isAns = userAnswers[qid] !== undefined;
+        const isCorr = isAns && isAnswerCorrect(userAnswers[qid], filteredQuestions[i]);
+        const isInc = isAns && !isAnswerCorrect(userAnswers[qid], filteredQuestions[i]);
+        let cls = '';
+        if (i === currentIndex) cls = 'current';
+        else if (isCorr) cls = 'correct';
+        else if (isInc) cls = 'incorrect';
+        else if (isAns) cls = 'answered';
+        quickNavHtml += '<div class="quick-dot ' + cls + '" onclick="jumpTo(' + i + ')">' + qid + '</div>';
+    });
+    quickNavHtml += '</div>';
+    const titles = {all: '答题进度', tf: '判断题', mc: '选择题', wrong: '错题复习'};
+    document.getElementById('progressTitle').textContent = titles[currentSection] || '答题进度';
+    container.innerHTML = '<div class="question-card"><div class="question-header"><span class="question-number">' + q.id + '</span><span class="question-type">' + (q.type === 'tf' ? '判断题' : '选择题') + '</span></div><div class="question-text">' + q.text + '</div>' + answerBadgeHtml + '<div class="options">' + optionsHtml + '</div>' + explanationHtml + '<div class="question-nav"><button class="nav-btn prev" onclick="prevQuestion()" ' + (currentIndex === 0 ? 'disabled' : '') + '>← 上一题</button><span class="nav-info">' + (currentIndex + 1) + ' / ' + filteredQuestions.length + '</span><button class="nav-btn next" onclick="nextQuestion()" ' + (currentIndex === filteredQuestions.length - 1 ? 'disabled' : '') + '>下一题 →</button></div>' + quickNavHtml + '</div>';
+}
+
+function createOptionHtml(marker, opt, q, isAnswered, userMarker) {
+    if (!isAnswered) {
+        return '<div class="option" data-marker="' + marker + '"><span class="option-marker">' + marker + '</span><span class="option-content">' + opt + '</span></div>';
+    }
+    const isSelected = userMarker === marker;
+    const isCorrectAnswer = marker === q.answer || (q.type === 'tf' && ((marker === 'A' && q.answer === '正确') || (marker === 'B' && q.answer === '错误')));
+    const markerIsCorrect = q.type === 'tf' ? (marker === 'A' ? '正确' : '错误') === q.answer : marker === q.answer;
+    
+    if (isSelected) {
+        const cls = markerIsCorrect ? 'correct' : 'incorrect';
+        const icon = markerIsCorrect ? '✓' : '✗';
+        return '<div class="option disabled selected ' + cls + '"><span class="option-marker">' + marker + '</span><span class="option-content">' + opt + '</span><span class="result-icon">' + icon + '</span></div>';
+    } else if (markerIsCorrect) {
+        return '<div class="option disabled correct"><span class="option-marker">' + marker + '</span><span class="option-content">' + opt + '</span></div>';
+    } else {
+        return '<div class="option disabled"><span class="option-marker">' + marker + '</span><span class="option-content">' + opt + '</span></div>';
+    }
+}
+
+function jumpTo(idx) { currentIndex = idx; renderQuestion(); }
+
+function selectOption(marker) {
+    const q = filteredQuestions[currentIndex];
+    
+    // 在错题模式下，可以重新答题（用于纠正错题）
+    if (currentSection === 'wrong') {
+        userAnswers[q.id] = marker;
+        saveProgress();
+        const correct = isAnswerCorrect(marker, q);
+        if (correct) {
+            if (currentIndex >= filteredQuestions.length - 1) {
+                renderQuestion();
+                updateStats();
+            } else {
+                currentIndex++;
+                renderQuestion();
+                updateStats();
+            }
+        } else {
+            renderQuestion();
+            updateStats();
+        }
+        return;
+    }
+    
+    // 普通模式下，已答过的题目不能修改
+    if (userAnswers[q.id] !== undefined) return;
+    
+    userAnswers[q.id] = marker;
+    saveProgress();
+    renderQuestion();
+    updateStats();
+    if (Object.keys(userAnswers).length === questions.length) setTimeout(showSummary, 300);
+}
+
+function updateStats() {
+    const answered = Object.keys(userAnswers).length;
+    const correct = Object.keys(userAnswers).filter(id => isAnswerCorrect(userAnswers[id], questions.find(q => q.id == id))).length;
+    const incorrect = answered - correct;
+    document.getElementById('answeredCount').textContent = answered;
+    document.getElementById('correctCount').textContent = correct;
+    document.getElementById('incorrectCount').textContent = incorrect;
+    document.getElementById('skippedCount').textContent = questions.length - answered;
+    document.getElementById('progressText').textContent = answered + ' / ' + questions.length;
+    document.getElementById('progressFill').style.width = (answered / questions.length * 100) + '%';
+    document.getElementById('accuracy').textContent = answered > 0 ? Math.round(correct / answered * 100) + '%' : '--%';
+}
+
+function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+function nextQuestion() { if (currentIndex < filteredQuestions.length - 1) { currentIndex++; renderQuestion(); } }
+function confirmRestart() { if (confirm('确定要重置所有答题进度吗？此操作不可撤销。')) restartQuiz(); }
+
+function restartQuiz() {
+    userAnswers = {};
+    localStorage.removeItem(STORAGE_KEY);
+    currentIndex = 0;
+    currentSection = 'all';
+    document.querySelectorAll(".section-btn").forEach(b => b.classList.remove("active", "wrong-only"));
+    document.querySelector('[data-section="all"]').classList.add('active');
+    filterQuestions();
+    renderQuestion();
+    updateStats();
+    closeModal();
+}
+
+function setupKeyboardNav() {
+    document.addEventListener('click', (e) => {
+        const option = e.target.closest('.option');
+        if (option && !option.classList.contains('disabled')) {
+            const marker = option.dataset.marker;
+            if (marker) selectOption(marker);
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') prevQuestion();
+        else if (e.key === 'ArrowRight') nextQuestion();
+        else if (['1', '2', '3', '4'].includes(e.key)) {
+            const q = filteredQuestions[currentIndex];
+            if (q) {
+                // 在错题模式下允许重新答题
+                if (currentSection === 'wrong' || userAnswers[q.id] === undefined) {
+                    const options = q.type === 'tf' ? ['A', 'B'] : q.options.map((_, i) => String.fromCharCode(65 + i));
+                    const idx = parseInt(e.key) - 1;
+                    if (idx < options.length) selectOption(options[idx]);
+                }
+            }
+        }
+    });
+}
+
+function showSummary() {
+    const answered = Object.keys(userAnswers).length;
+    const correct = Object.keys(userAnswers).filter(id => isAnswerCorrect(userAnswers[id], questions.find(q => q.id == id))).length;
+    document.getElementById('modalSummaryText').textContent = '已答 ' + answered + ' 题';
+    document.getElementById('summaryCorrect').textContent = correct;
+    document.getElementById('summaryIncorrect').textContent = answered - correct;
+    document.getElementById('summarySkipped').textContent = questions.length - answered;
+    document.getElementById('summaryAccuracy').textContent = Math.round(correct / answered * 100) + '%';
+    let dotsHtml = '';
+    questions.forEach((q, i) => {
+        const isAns = userAnswers[q.id] !== undefined;
+        const isCorr = isAns && isAnswerCorrect(userAnswers[q.id], q);
+        const isInc = isAns && !isAnswerCorrect(userAnswers[q.id], q);
+        let cls = '';
+        if (isCorr) cls = 'correct';
+        else if (isInc) cls = 'incorrect';
+        dotsHtml += '<div class="modal-dot ' + cls + '" onclick="jumpToAndClose(' + i + ')">' + q.id + '</div>';
+    });
+    document.getElementById('modalDotsGrid').innerHTML = dotsHtml;
+    document.getElementById('summaryModal').classList.add('active');
+}
+
+function jumpToAndClose(idx) {
+    currentIndex = idx;
+    currentSection = 'all';
+    document.querySelectorAll(".section-btn").forEach(b => b.classList.remove("active", "wrong-only"));
+    document.querySelector('[data-section="all"]').classList.add('active');
+    filterQuestions();
+    renderQuestion();
+    updateStats();
+    closeModal();
+}
+
+function showExplanation(btn) {
+        const exp = btn.nextElementSibling;
+        exp.style.display = 'block';
+        exp.classList.add('show');
+        btn.style.display = 'none';
+    }
+    
+    function closeModal() { document.getElementById('summaryModal').classList.remove('active'); }
+init();
+    </script>
+</body>
+</html>

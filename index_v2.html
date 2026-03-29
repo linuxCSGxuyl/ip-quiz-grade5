@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识产权刷题系统 - 小学组</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{
+            --primary:#4f46e5;--primary-dark:#4338ca;--primary-light:#818cf8;
+            --success:#10b981;--success-light:#d1fae5;
+            --error:#ef4444;--error-light:#fee2e2;
+            --warning:#f59e0b;--warning-light:#fef3c7;
+            --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;--gray-500:#6b7280;--gray-700:#374151;--gray-900:#111827;
+            --shadow-sm:0 1px 2px rgba(0,0,0,0.05);--shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -2px rgba(0,0,0,0.1);--shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1);
+            --radius:16px;--radius-sm:8px}
+        body{font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#667eea22 0%,#764ba222 100%);min-height:100vh;color:var(--gray-900);line-height:1.7}
+        .header{background:linear-gradient(135deg,var(--primary) 0%,#7c3aed 100%);color:white;padding:1.5rem 2rem;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-lg);backdrop-filter:blur(10px)}
+        .header-content{max-width:800px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+        .header h1{font-size:1.5rem;font-weight:700;display:flex;align-items:center;gap:0.5rem}
+        .header-stats{display:flex;gap:1.5rem;font-size:0.9rem}
+        .stat-item{display:flex;align-items:center;gap:0.5rem;background:rgba(255,255,255,0.15);padding:0.5rem 1rem;border-radius:50px;backdrop-filter:blur(10px)}
+        .stat-value{font-weight:700;font-size:1.1rem}
+        .container{max-width:800px;margin:2rem auto;padding:0 1rem}
+        .progress-card{background:white;border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow)}
+        .progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+        .progress-title{font-weight:600;color:var(--gray-700)}
+        .progress-count{color:var(--gray-500);font-size:0.9rem}
+        .progress-bar{height:12px;background:var(--gray-200);border-radius:6px;overflow:hidden}
+        .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary) 0%,var(--primary-light) 100%);border-radius:6px;transition:width 0.5s ease}
+        .progress-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--gray-200)}
+        .stat-box{text-align:center;padding:1rem;background:var(--gray-50);border-radius:var(--radius-sm);transition:transform 0.2s}
+        .stat-box:hover{transform:translateY(-2px)}
+        .stat-icon{font-size:1.5rem;margin-bottom:0.25rem}
+        .stat-num{font-size:1.5rem;font-weight:700}
+        .stat-num.correct{color:var(--success)}
+        .stat-num.incorrect{color:var(--error)}
+        .stat-num.skipped{color:var(--warning)}
+        .stat-label{font-size:0.8rem;color:var(--gray-500);margin-top:0.25rem}
+        .section-nav{display:flex;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap}
+        .section-btn{padding:0.75rem 1.5rem;border:2px solid transparent;background:white;border-radius:50px;cursor:pointer;font-size:0.9rem;font-weight:500;color:var(--gray-700);transition:all 0.2s;box-shadow:var(--shadow-sm)}
+        .section-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+        .section-btn.active{background:var(--primary);color:white;box-shadow:var(--shadow)}
+        .question-card{background:white;border-radius:var(--radius);padding:1.5rem;margin-bottom:1.25rem;box-shadow:var(--shadow);transition:transform 0.2s,box-shadow 0.2s;animation:slideIn 0.3s ease}
+        .question-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+        @keyframes slideIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .question-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+        .question-number{background:linear-gradient(135deg,var(--primary) 0%,#7c3aed 100%);color:white;padding:0.4rem 1rem;border-radius:50px;font-size:0.85rem;font-weight:600;box-shadow:var(--shadow-sm)}
+        .question-type{font-size:0.8rem;color:var(--gray-500);padding:0.25rem 0.75rem;background:var(--gray-100);border-radius:50px}
+        .question-text{font-size:1.1rem;margin-bottom:1.25rem;line-height:1.8;color:var(--gray-800)}
+        .options{display:flex;flex-direction:column;gap:0.75rem}
+        .option{display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem;border:2px solid var(--gray-200);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;background:white}
+        .option:hover:not(.disabled){border-color:var(--primary);background:#eef2ff;transform:translateX(4px)}
+        .option.selected{border-color:var(--primary);background:#eef2ff}
+        .option.correct{border-color:var(--success);background:var(--success-light);animation:pulse 0.3s}
+        .option.incorrect{border-color:var(--error);background:var(--error-light);animation:shake 0.3s}
+        .option.disabled{opacity:0.8;cursor:default}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+        @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+        .option-marker{width:36px;height:36px;border-radius:50%;border:2px solid var(--gray-300);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:0.9rem;flex-shrink:0;background:white;transition:all 0.2s}
+        .option.selected .option-marker{border-color:var(--primary);background:var(--primary);color:white}
+        .option.correct .option-marker{border-color:var(--success);background:var(--success);color:white}
+        .option.incorrect .option-marker{border-color:var(--error);background:var(--error);color:white}
+        .option-content{flex:1;font-size:1rem;color:var(--gray-700)}
+        .result-icon{font-size:1.25rem;margin-left:auto}
+        .explanation{background:linear-gradient(135deg,var(--warning-light) 0%,#fef3c7 100%);border-left:4px solid var(--warning);padding:1rem 1.25rem;margin-top:1rem;border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:0.9rem;display:none;animation:slideIn 0.3s ease}
+        .explanation.show{display:block}
+        .explanation-title{font-weight:600;color:#92400e;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.5rem}
+        .explanation-content{color:#78350f;line-height:1.7}
+        .question-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--gray-200)}
+        .nav-btn{padding:0.6rem 1.25rem;border:none;border-radius:50px;font-size:0.85rem;font-weight:500;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem}
+        .nav-btn.primary{background:var(--primary);color:white}
+        .nav-btn.primary:hover{background:var(--primary-dark)}
+        .nav-btn.secondary{background:var(--gray-100);color:var(--gray-700)}
+        .nav-btn.secondary:hover{background:var(--gray-200)}
+        .nav-btn:disabled{opacity:0.4;cursor:not-allowed}
+        .question-dots{display:flex;gap:0.35rem;flex-wrap:wrap;justify-content:center;max-width:300px}
+        .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--gray-300);background:white;cursor:pointer;font-size:0.65rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--gray-500)}
+        .dot:hover{border-color:var(--primary);color:var(--primary)}
+        .dot.answered{background:var(--primary);border-color:var(--primary);color:white}
+        .dot.correct{background:var(--success);border-color:var(--success);color:white}
+        .dot.incorrect{background:var(--error);border-color:var(--error);color:white}
+        .dot.current{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,0.2)}
+        .modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;visibility:hidden;transition:all 0.3s;backdrop-filter:blur(4px)}
+        .modal-overlay.active{opacity:1;visibility:visible}
+        .modal{background:white;border-radius:var(--radius);padding:2rem;max-width:450px;width:90%;max-height:90vh;overflow-y:auto;transform:scale(0.9);transition:transform 0.3s;text-align:center}
+        .modal-overlay.active .modal{transform:scale(1)}
+        .modal-icon{font-size:4rem;margin-bottom:1rem}
+        .modal h2{font-size:1.5rem;margin-bottom:1.5rem;color:var(--gray-900)}
+        .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+        .summary-item{text-align:center;padding:1rem;background:var(--gray-50);border-radius:var(--radius-sm)}
+        .summary-value{font-size:2rem;font-weight:700}
+        .summary-value.correct{color:var(--success)}
+        .summary-value.incorrect{color:var(--error)}
+        .summary-value.skipped{color:var(--warning)}
+        .summary-label{font-size:0.8rem;color:var(--gray-500);margin-top:0.25rem}
+        .accuracy-display{margin:1.5rem 0;padding:1.5rem;background:linear-gradient(135deg,var(--primary) 0%,#7c3aed 100%);border-radius:var(--radius);color:white}
+        .accuracy-value{font-size:3rem;font-weight:700}
+        .accuracy-label{font-size:0.9rem;opacity:0.9}
+        .modal-actions{display:flex;gap:0.75rem;justify-content:center}
+        .modal-btn{padding:0.75rem 1.5rem;border:none;border-radius:50px;font-size:0.95rem;font-weight:500;cursor:pointer;transition:all 0.2s}
+        .modal-btn.primary{background:var(--primary);color:white}
+        .modal-btn.primary:hover{background:var(--primary-dark);transform:translateY(-2px)}
+        .modal-btn.secondary{background:var(--gray-100);color:var(--gray-700)}
+        .modal-btn.secondary:hover{background:var(--gray-200)}
+        .keyboard-hint{text-align:center;padding:1rem;background:white;border-radius:var(--radius);margin-top:1rem;font-size:0.85rem;color:var(--gray-500);box-shadow:var(--shadow-sm)}
+        .keyboard-hint kbd{background:var(--gray-100);padding:0.25rem 0.5rem;border-radius:4px;font-size:0.8rem;margin:0 0.25rem}
+        @media(max-width:640px){.header-content{flex-direction:column;text-align:center}.header-stats{width:100%;justify-content:center;flex-wrap:wrap}.progress-stats{grid-template-columns:1fr}.summary-grid{grid-template-columns:1fr}.modal-actions{flex-direction:column}.question-dots{max-width:100%}}
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>知识产权刷题系统</h1>
+            <div class="header-stats">
+                <div class="stat-item"><span>总题</span><span class="stat-value" id="totalQuestions">150</span></div>
+                <div class="stat-item"><span>已答</span><span class="stat-value" id="answeredCount">0</span></div>
+                <div class="stat-item"><span>正确率</span><span class="stat-value" id="accuracy">--%</span></div>
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        <div class="progress-card">
+            <div class="progress-header">
+                <span class="progress-title">答题进度</span>
+                <span class="progress-count" id="progressText">0 / 150</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+            <div class="progress-stats">
+                <div class="stat-box"><div class="stat-icon">✅</div><div class="stat-num correct" id="correctCount">0</div><div class="stat-label">正确</div></div>
+                <div class="stat-box"><div class="stat-icon">❌</div><div class="stat-num incorrect" id="incorrectCount">0</div><div class="stat-label">错误</div></div>
+                <div class="stat-box"><div class="stat-icon">⏳</div><div class="stat-num skipped" id="skippedCount">150</div><div class="stat-label">未答</div></div>
+            </div>
+        </div>
+        <nav class="section-nav">
+            <button class="section-btn active" data-section="all">📚 全部题目</button>
+            <button class="section-btn" data-section="tf">✅ 判断题 (1-55)</button>
+            <button class="section-btn" data-section="mc">📝 选择题 (56-150)</button>
+        </nav>
+        <div id="questionsContainer"></div>
+        <div class="keyboard-hint">💡 键盘快捷键：<kbd>1</kbd>-<kbd>4</kbd> 选择答案，<kbd>←</kbd><kbd>→</kbd> 切换题目</div>
+    </main>
+    <div class="modal-overlay" id="summaryModal">
+        <div class="modal">
+            <div class="modal-icon">🎉</div>
+            <h2>刷题完成！</h2>
+            <div class="summary-grid">
+                <div class="summary-item"><div class="summary-value correct" id="summaryCorrect">0</div><div class="summary-label">正确</div></div>
+                <div class="summary-item"><div class="summary-value incorrect" id="summaryIncorrect">0</div><div class="summary-label">错误</div></div>
+                <div class="summary-item"><div class="summary-value skipped" id="summarySkipped">0</div><div class="summary-label">未答</div></div>
+            </div>
+            <div class="accuracy-display">
+                <div class="accuracy-value" id="summaryAccuracy">0%</div>
+                <div class="accuracy-label">正确率</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn primary" onclick="restartQuiz()">🔄 重新开始</button>
+                <button class="modal-btn secondary" onclick="closeModal()">📖 继续练习</button>
+            </div>
+        </div>
+    </div>
+    <script>
